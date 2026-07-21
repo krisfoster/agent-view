@@ -9,16 +9,29 @@ usage() {
 
 [[ $# -eq 1 ]] || usage
 
-if ! command -v obas >/dev/null 2>&1; then
-    echo "error: 'obas' is not installed or not on PATH" >&2
-    exit 1
-fi
+for cmd in oras jq; do
+    if ! command -v "$cmd" >/dev/null 2>&1; then
+        echo "error: '$cmd' is not installed or not on PATH" >&2
+        exit 1
+    fi
+done
 
 address="$1"
 
+manifest="$(oras manifest fetch "$address")"
+
 echo "=== Manifest ==="
-obas manifest "$address"
+echo "$manifest"
+
+digest="$(echo "$manifest" | jq -r '.layers[0].digest')"
+if [[ -z "$digest" || "$digest" == "null" ]]; then
+    echo "error: could not find a layer digest in the manifest" >&2
+    exit 1
+fi
+
+repo="${address%:*}"
+repo="${repo%@*}"
 
 echo
 echo "=== YAML Definition ==="
-obas fetch "$address"
+oras blob fetch --output - "${repo}@${digest}"

@@ -1,10 +1,11 @@
 # agent-view
 
-Small shell utility that uses [`obas`](https://github.com/docker/docker-agent) to fetch the manifest and latest YAML definition for a Docker agent stored in an OCI registry, and prints both to stdout.
+Small shell utility that uses [`oras`](https://oras.land/) to fetch the manifest and latest YAML definition for a Docker agent stored in an OCI registry, and prints both to stdout.
 
 ## Requirements
 
-- `obas` on `PATH`
+- `oras` on `PATH`
+- `jq` on `PATH`
 
 ## Usage
 
