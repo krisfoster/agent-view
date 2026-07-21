@@ -34,4 +34,20 @@ repo="${repo%@*}"
 
 echo
 echo "=== YAML Definition ==="
-oras blob fetch --output - "${repo}@${digest}"
+
+tmp="$(mktemp)"
+trap 'rm -f "$tmp"' EXIT
+oras blob fetch --output - "${repo}@${digest}" >"$tmp"
+
+# The layer's advertised mediaType may claim tar.gzip while the payload is
+# actually plain gzipped YAML, so detect the real shape rather than trusting it.
+if gzip -t "$tmp" 2>/dev/null; then
+    gunzip -c "$tmp" >"${tmp}.d"
+    mv "${tmp}.d" "$tmp"
+fi
+
+if tar -tf "$tmp" >/dev/null 2>&1; then
+    tar -xOf "$tmp"
+else
+    cat "$tmp"
+fi
