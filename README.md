@@ -13,10 +13,28 @@ Small shell utility that uses [`oras`](https://oras.land/) to fetch the manifest
 ./agent-view.sh <oci-agent-address>
 ```
 
-Example:
+Output is written to stdout in two labelled sections: `=== Manifest ===` and `=== YAML Definition ===`.
+
+## Example
+
+Run against the public pirate agent from Docker's `agentcatalog`:
 
 ```sh
-./agent-view.sh docker.io/example/my-agent:latest
+$ ./agent-view.sh docker.io/agentcatalog/pirate:latest
+=== Manifest ===
+{"annotations":{"io.docker.agent.version":"v1.70.2","io.docker.cagent.version":"v1.70.2","org.opencontainers.image.created":"2026-06-01T20:07:26Z","org.opencontainers.image.description":"OCI artifact containing agent.yaml"},"artifactType":"application/vnd.docker.agent.config.v1+json","config":{"mediaType":"application/vnd.docker.container.image.v1+json","size":233,"digest":"sha256:8113ea7f5b6cd522aea87a8470de2bef5f09264c90e8684ac21c3a1521a7f5c9"},"layers":[{"mediaType":"application/vnd.docker.image.rootfs.diff.tar.gzip","size":173,"digest":"sha256:faf71effe4c795099a499372c547aaedc0405393f3936753906d934a30dd7a43"}],"mediaType":"application/vnd.oci.image.manifest.v1+json","schemaVersion":2}
+
+=== YAML Definition ===
+version: "2"
+
+agents:
+  root:
+    description: An agent that talks like a pirate
+    instruction: Always answer by talking like a pirate.
+    welcome_message: "Yarr! What be yer command?"
+    model: openai/gpt-4.1
 ```
 
-Output is written to stdout in two labelled sections: `=== Manifest ===` and `=== YAML Definition ===`.
+## Notes
+
+Some agents advertise a layer mediaType of `application/vnd.docker.image.rootfs.diff.tar.gzip` while the payload is actually plain gzipped YAML (no tar wrapper). The script detects the real payload shape at runtime rather than trusting the mediaType, so both cases render as plain YAML.
